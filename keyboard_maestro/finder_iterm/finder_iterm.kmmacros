@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>Name</key>
+		<string>Finder 터미널</string>
+		<key>UID</key>
+		<string>56521432-B35A-456F-B899-26D31681EE34</string>
+		<key>Activate</key>
+		<string>Normal</string>
+		<key>CreationDate</key>
+		<real>817469762.08447</real>
+		<key>Macros</key>
+		<array>
+			<dict>
+				<key>Name</key>
+				<string>Finder 경로를 iTerm 새 탭으로</string>
+				<key>UID</key>
+				<string>37BC7999-E808-41DD-97CE-3C23E4722A82</string>
+				<key>CreationDate</key>
+				<real>817469762.08447</real>
+				<key>Actions</key>
+				<array>
+					<dict>
+						<key>MacroActionType</key>
+						<string>ExecuteShellScript</string>
+						<key>UseText</key>
+						<true/>
+						<key>Text</key>
+						<string>#!/bin/zsh
+set -eu
+exec /usr/bin/python3 "$HOME/dotfiles/keyboard_maestro/finder_iterm/open_iterm.py"
+</string>
+						<key>DisplayKind</key>
+						<string>None</string>
+						<key>IncludeStdErr</key>
+						<true/>
+						<key>TimeOutPeriod</key>
+						<integer>60</integer>
+						<key>TimeOutAbortsMacro</key>
+						<true/>
+					</dict>
+				</array>
+				<key>Triggers</key>
+				<array>
+					<dict>
+						<key>MacroTriggerType</key>
+						<string>HotKey</string>
+						<key>KeyCode</key>
+						<integer>17</integer>
+						<key>Modifiers</key>
+						<integer>6400</integer>
+						<key>FireType</key>
+						<string>Pressed</string>
+					</dict>
+				</array>
+			</dict>
+		</array>
+	</dict>
+</array>
+</plist>

@@ -42,6 +42,7 @@ import copy
 import json
 import plistlib
 import sys
+import uuid
 
 src, dst = sys.argv[1], sys.argv[2]
 
@@ -73,7 +74,21 @@ def scrub(value):
         return value.replace("/Users/" + __import__("getpass").getuser(), "~")
     return value
 
-portable_profiles = [scrub(copy.deepcopy(profile)) for profile in profiles]
+portable_profiles = []
+for index, profile in enumerate(profiles):
+    name = profile.get("Name")
+    if not name or name == "Catppuccin Mocha":
+        # The canonical profile is already tracked separately. Exporting it
+        # again would create ambiguous parent/profile names on the next Mac.
+        continue
+    portable = scrub(copy.deepcopy(profile))
+    # A Dynamic Profile requires a Guid. Do not copy machine-specific IDs,
+    # but do not remove the field either: derive a reproducible portable ID.
+    portable["Guid"] = str(uuid.uuid5(
+        uuid.NAMESPACE_URL,
+        f"https://github.com/dhtm1215/dotfiles/iterm2/{name}/{index}",
+    )).upper()
+    portable_profiles.append(portable)
 
 with open(dst, "w", encoding="utf-8") as f:
     json.dump({"Profiles": portable_profiles}, f, ensure_ascii=False, indent=2, sort_keys=True)

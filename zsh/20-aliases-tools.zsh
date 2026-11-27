@@ -48,3 +48,18 @@ y() {
 }
 
 export GLOW_STYLE="dark"
+
+# Keep the complete OpenCode UI, but avoid tmux's DEC 2026 frame redraw path.
+# Python execs the real PATH executable, so this shell function cannot recurse.
+opencode() {
+  local bridge="$HOME/.config/opencode/tmux-bridge.py"
+  if [[ -n "$TMUX" && -t 0 && -t 1 ]]; then
+    if [[ ! -f "$bridge" ]] || ! has python3; then
+      print -u2 'OpenCode tmux protection is missing. Rerun dotfiles/install.sh (Python 3 + bridge link).'
+      return 127
+    fi
+    command python3 "$bridge" "$@"
+  else
+    command opencode "$@"
+  fi
+}

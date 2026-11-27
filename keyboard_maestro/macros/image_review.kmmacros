@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>Name</key>
+		<string>이미지 검수</string>
+		<key>UID</key>
+		<string>AF73F49C-CE47-4BA6-858E-3F09FA857285</string>
+		<key>Activate</key>
+		<string>Normal</string>
+		<key>CreationDate</key>
+		<real>817463559.223897</real>
+		<key>Macros</key>
+		<array>
+			<dict>
+				<key>Name</key>
+				<string>Finder 선택 이미지 바둑판 검수</string>
+				<key>UID</key>
+				<string>191761D9-111C-4AF7-9BFD-7D5E9102A32E</string>
+				<key>CreationDate</key>
+				<real>817463559.223897</real>
+				<key>Actions</key>
+				<array>
+					<dict>
+						<key>MacroActionType</key>
+						<string>ExecuteShellScript</string>
+						<key>Text</key>
+						<string>#!/bin/zsh
+set -eu
+exec /usr/bin/python3 "$HOME/dotfiles/keyboard_maestro/image_review.py" --finder
+</string>
+						<key>UseText</key>
+						<true/>
+						<key>DisplayKind</key>
+						<string>None</string>
+						<key>IncludeStdErr</key>
+						<true/>
+						<key>TimeOutAbortsMacro</key>
+						<true/>
+						<key>TimeOutPeriod</key>
+						<integer>90</integer>
+					</dict>
+				</array>
+				<key>Triggers</key>
+				<array>
+					<dict>
+						<key>MacroTriggerType</key>
+						<string>HotKey</string>
+						<key>KeyCode</key>
+						<integer>34</integer>
+						<key>Modifiers</key>
+						<integer>6400</integer>
+						<key>FireType</key>
+						<string>Pressed</string>
+					</dict>
+				</array>
+			</dict>
+		</array>
+	</dict>
+</array>
+</plist>

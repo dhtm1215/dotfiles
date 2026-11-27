@@ -5,6 +5,8 @@
       "Guid": "B450D62C-C781-4DBA-91DD-C721063BAF88",
       "Dynamic Profile Parent Name": "Default",
       "Normal Font": "MesloLGSNF-Regular 12",
+      "Non Ascii Font": "MesloLGSNF-Regular 12",
+      "Use Non-ASCII Font": false,
       "ASCII Anti Aliased": true,
       "Non-ASCII Anti Aliased": true,
       "ASCII Ligatures": false,

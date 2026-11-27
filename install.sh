@@ -14,7 +14,7 @@ Usage: ./install.sh [--dry-run] [--skip-packages]
 
 Options:
   --dry-run        Print what would be done without changing files.
-  --skip-packages  Only link dotfiles; do not install packages.
+  --skip-packages  Apply dotfiles and terminal profiles without installing packages.
   -h, --help       Show this help.
 EOF
 }
@@ -142,6 +142,7 @@ install_packages_macos() {
     gh
     lazygit
     git-delta
+    python3
   )
 
   for package in "${packages[@]}"; do
@@ -160,7 +161,7 @@ install_packages_macos() {
 }
 
 install_packages_arch() {
-  local packages=(git curl unzip tar gzip zsh neovim tmux fzf ripgrep fd jq bat eza yazi starship lazygit git-delta)
+  local packages=(git curl unzip tar gzip zsh neovim tmux fzf ripgrep fd jq bat eza yazi starship lazygit git-delta python)
 
   if pacman -Si gh >/dev/null 2>&1; then
     packages+=(gh)
@@ -174,7 +175,7 @@ install_packages_arch() {
 
 install_packages_ubuntu() {
   run sudo apt update
-  run sudo apt install -y git curl unzip tar gzip zsh neovim tmux fzf ripgrep fd-find jq bat eza gh
+  run sudo apt install -y git curl unzip tar gzip zsh neovim tmux fzf ripgrep fd-find jq bat eza gh python3
 
   if ! have fd && have fdfind; then
     run sudo ln -sfn "$(command -v fdfind)" /usr/local/bin/fd
@@ -264,6 +265,8 @@ link_dotfiles() {
   link_path "$SCRIPT_DIR/zsh/zshrc" "$HOME/.zshrc"
   link_path "$SCRIPT_DIR/p10k.zsh" "$HOME/.p10k.zsh"
   link_path "$SCRIPT_DIR/nvim" "$HOME/.config/nvim"
+  link_path "$SCRIPT_DIR/opencode/cli.json" "$HOME/.config/opencode/cli.json"
+  link_path "$SCRIPT_DIR/scripts/opencode-tmux.py" "$HOME/.config/opencode/tmux-bridge.py"
   link_path "$SCRIPT_DIR/tmux.conf" "$HOME/.tmux.conf"
   link_path "$SCRIPT_DIR/.gitconfig" "$HOME/.gitconfig"
   link_path "$SCRIPT_DIR/starship.toml" "$HOME/.config/starship.toml"
@@ -284,6 +287,35 @@ set_default_shell() {
   run chsh -s "$zsh_path"
 }
 
+setup_terminal() {
+  local args=()
+  [ "$DRY_RUN" -eq 0 ] || args+=(--dry-run)
+  [ "$SKIP_PACKAGES" -eq 0 ] || args+=(--skip-packages)
+  bash "$SCRIPT_DIR/scripts/setup-terminal.sh" ${args[@]+"${args[@]}"}
+}
+
+check_terminal() {
+  if have python3; then
+    run python3 "$SCRIPT_DIR/scripts/check-terminal.py"
+  else
+    log 'Python 3 missing: install it, then run python3 scripts/check-terminal.py'
+    [ "$DRY_RUN" -eq 1 ] || return 1
+  fi
+}
+
+setup_keyboard_maestro() {
+  if [ "$OS" != Darwin ] || [ ! -d '/Applications/Keyboard Maestro.app' ]; then
+    return 0
+  fi
+  if have python3; then
+    run python3 "$SCRIPT_DIR/keyboard_maestro/install.py"
+    run python3 "$SCRIPT_DIR/keyboard_maestro/stocks/install.py"
+    run python3 "$SCRIPT_DIR/keyboard_maestro/finder_iterm/install.py"
+  else
+    log 'Python 3 missing: image review setup skipped'
+  fi
+}
+
 main() {
   log "repo: $SCRIPT_DIR"
   log "os: $OS"
@@ -293,7 +325,10 @@ main() {
   install_oh_my_zsh
   install_zsh_plugins
   install_tmux_plugins
+  setup_terminal
   set_default_shell
+  check_terminal
+  setup_keyboard_maestro
 
   log "done"
   log "next: exec zsh"

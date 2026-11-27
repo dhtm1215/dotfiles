@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>Name</key>
+		<string>주식 시세</string>
+		<key>UID</key>
+		<string>97761948-86B0-4632-A421-E4F67F4471D0</string>
+		<key>Activate</key>
+		<string>Normal</string>
+		<key>CreationDate</key>
+		<real>817466656.168331</real>
+		<key>Macros</key>
+		<array>
+			<dict>
+				<key>Name</key>
+				<string>마우스 옆 관심종목 시세</string>
+				<key>UID</key>
+				<string>F58944FE-DA7A-438F-BEDF-DA0B2E627E2E</string>
+				<key>CreationDate</key>
+				<real>817466656.168331</real>
+				<key>Actions</key>
+				<array>
+					<dict>
+						<key>MacroActionType</key>
+						<string>ExecuteShellScript</string>
+						<key>UseText</key>
+						<true/>
+						<key>Text</key>
+						<string>#!/bin/zsh
+set -eu
+exec /usr/bin/python3 "$HOME/dotfiles/keyboard_maestro/stocks/show_stocks.py"
+</string>
+						<key>DisplayKind</key>
+						<string>None</string>
+						<key>IncludeStdErr</key>
+						<true/>
+						<key>TimeOutPeriod</key>
+						<integer>45</integer>
+						<key>TimeOutAbortsMacro</key>
+						<true/>
+					</dict>
+				</array>
+				<key>Triggers</key>
+				<array>
+					<dict>
+						<key>MacroTriggerType</key>
+						<string>HotKey</string>
+						<key>KeyCode</key>
+						<integer>1</integer>
+						<key>Modifiers</key>
+						<integer>6400</integer>
+						<key>FireType</key>
+						<string>Pressed</string>
+					</dict>
+				</array>
+			</dict>
+		</array>
+	</dict>
+</array>
+</plist>

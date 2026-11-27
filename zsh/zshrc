@@ -16,3 +16,6 @@ export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"
 # opencode
 export PATH="$HOME/.opencode/bin:$PATH"
 alias obsidian='/Applications/Obsidian.app/Contents/MacOS/Obsidian'
+
+# Node.js 24 for the svg project (Homebrew).
+export PATH="/opt/homebrew/opt/node@24/bin:$PATH"

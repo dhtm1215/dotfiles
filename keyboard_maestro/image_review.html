@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이미지 바둑판 검수</title>
+<style>
+:root{color-scheme:light;--columns:4;--thumb-height:220px;--bg:#f3f5f9;--ink:#192336;--muted:#657084;--line:#dce2eb;--accent:#3169d7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 11px;color:var(--ink)}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}header{position:sticky;top:0;z-index:3;background:#fffffff5;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);padding:14px 20px 12px}.heading{display:flex;align-items:center;gap:14px;margin-bottom:12px}h1{font-size:19px;margin:0}.counts{color:var(--muted);font-variant-numeric:tabular-nums}.bad-count{color:#b42335;font-weight:700}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.control{display:flex;align-items:center;gap:7px}.control input[type=range]{width:130px}.control input[type=search]{width:220px;border:1px solid var(--line);border-radius:8px;padding:8px 11px}.control input[type=checkbox]{accent-color:var(--accent)}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}.grid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:14px;padding:20px}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 5px #18243608}.card.bad{border:2px solid #d84658;box-shadow:0 0 0 2px #d8465818}.preview{height:var(--thumb-height);display:flex;align-items:center;justify-content:center;position:relative;cursor:zoom-in;border-bottom:1px solid var(--line);padding:8px;overflow:hidden}.preview img{width:100%;height:100%;object-fit:contain;display:block}.white{background:#fff}.black{background:#141414}.checker{background-color:#fff;background-image:linear-gradient(45deg,#d4d8df 25%,transparent 25%),linear-gradient(-45deg,#d4d8df 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d4d8df 75%),linear-gradient(-45deg,transparent 75%,#d4d8df 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.card-info{padding:11px}.filename{display:block;font-weight:600;font-size:13px;overflow-wrap:anywhere;line-height:1.45;user-select:text}.meta{font-size:11px;color:var(--muted);margin:5px 0 9px;line-height:1.5}.card-actions{display:flex;align-items:center;justify-content:space-between;gap:6px}.check-label{display:flex;align-items:center;gap:6px;cursor:pointer;color:#9b2938;white-space:nowrap}.check-label input{width:17px;height:17px;accent-color:#c8364d}.reveal{font-size:11px;padding:5px 7px}.error{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:#fff0f2e8;color:#b02e42;text-align:center;font-size:12px;line-height:1.6}.card.load-error .error{display:flex}.empty{text-align:center;color:var(--muted);padding:90px 20px;grid-column:1/-1}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#142137ee;color:white;border-radius:10px;padding:12px 20px;z-index:20;opacity:0;pointer-events:none;transition:opacity .15s}.toast.show{opacity:1}.modal{position:fixed;inset:0;z-index:10;background:#101722ed;display:none;flex-direction:column}.modal.open{display:flex}.modal-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;color:#fff;background:#172132}.modal-name{flex:1;min-width:120px;overflow-wrap:anywhere}.modal-info{color:#c5d0e1;font-size:12px}.modal-viewport{flex:1;overflow:auto;min-height:0;padding:20px;display:block}.modal-image{display:block;margin:0 auto;max-width:none;max-height:none;flex-shrink:0}.modal.fit .modal-viewport{display:flex;align-items:center;justify-content:center}.modal.fit .modal-image{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}.modal-toolbar .check-label{color:#ffb8c3}.modal-toolbar input{accent-color:#f06075}.modal button{background:#26344b;border-color:#465773;color:#fff}.modal .active{background:#386bd0}.spacer{flex:1}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0)}
+.card{scroll-margin-top:190px;cursor:default;outline-offset:2px}.card:focus{outline:none}.card:focus-visible{outline:1px dashed #3169d7}.card.selected,.card.selected:focus-visible{outline:3px solid #3169d7;background:#f1f6ff;box-shadow:0 0 0 5px #3169d713}.card.selected.bad{border-color:#d84658}.preview{cursor:default;user-select:none}.preview img{-webkit-user-drag:none;user-select:none}.filename{user-select:none}.selection-count{color:#2459b7;font-weight:600}.card-actions{flex-wrap:wrap;justify-content:flex-start}.card-actions .reveal:last-child{margin-left:auto}
+</style>
+<header>
+ <div class="heading"><h1>이미지 바둑판 검수</h1><span class="counts" id="counts"></span><span class="bad-count" id="bad-count"></span><span class="spacer"></span><button id="stop" title="이 검수 페이지의 로컬 서버만 종료합니다">종료</button></div>
+ <div class="controls">
+  <label class="control">열 <select id="columns"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label>
+  <label class="control">썸네일 <input id="size" type="range" min="80" max="640" step="20" value="220"><output id="size-label">220px</output></label>
+  <label class="control">배경 <select id="background"><option value="white" selected>흰색</option><option value="black">검은색</option><option value="checker">체커보드</option></select></label>
+  <label class="control">정렬 <select id="sort"><option value="name">파일명</option><option value="bytes">용량</option><option value="mtime">수정일</option><option value="area">이미지 크기(면적)</option></select><button id="direction" title="정렬 방향">↑</button></label>
+  <label class="control"><span class="sr">파일명 검색</span><input id="search" type="search" placeholder="문항코드 · UUID · 파일명 검색"></label>
+  <label class="control"><input id="only-bad" type="checkbox">불량만 보기</label>
+  <span id="selection-count" class="selection-count">선택 0개</span><button id="toggle-bad" disabled>선택 항목 불량 체크</button>
+  <label class="control"><input id="no-extension" type="checkbox">복사 시 확장자 제외</label>
+  <button id="copy" class="primary">불량 파일명 복사</button><button id="download">불량 목록 TXT</button>
+ </div>
+  <p class="hint" id="hint">클릭: 선택 · Space: 불량 체크/해제 · 방향키: 이동 · Shift+클릭/방향키: 범위 선택 · ⌘클릭: 추가 선택 · ⌘A: 표시 전체 선택 · 더블클릭/Enter: 원본 확대 · 체크 자동 저장</p>
+</header>
+<main class="grid" id="grid" role="listbox" aria-label="이미지 카드 선택. 방향키로 이동하고 Space로 불량 체크" aria-multiselectable="true" tabindex="0"></main>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="원본 이미지 확대">
+ <div class="modal-toolbar"><button id="previous" title="이전 이미지">←</button><button id="next" title="다음 이미지">→</button><span class="modal-name" id="modal-name"></span><span class="modal-info" id="modal-info"></span><label class="check-label"><input id="modal-bad" type="checkbox">불량</label><button id="actual">원본 100%</button><button id="fit">화면 맞춤</button><button id="modal-reveal">Finder</button><button id="close">닫기 Esc</button></div>
+ <div class="modal-viewport white" id="modal-viewport"><img class="modal-image" id="modal-image" alt=""></div>
+</div>
+<script>
+'use strict';
+const CONFIG=__REVIEW_CONFIG__;
+const $=id=>document.getElementById(id),bad=new Set(CONFIG.checked),all=CONFIG.items,byId=new Map(all.map(x=>[x.id,x])),cards=new Map();
+const collator=new Intl.Collator('ko',{numeric:true,sensitivity:'base'});
+let ascending=true,current=null,visible=[],toastTimer,pending=new Set(),focused=null,anchor=null;
+const selected=new Set();
+const bytes=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?(n/1024).toFixed(1)+' KB':n+' B';
+const dims=x=>x.width&&x.height?x.width+' × '+x.height:'크기 미확인';
+const imageURL=x=>CONFIG.base+'/image/'+encodeURIComponent(x.id);
+function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500);}
+async function api(route,value){const r=await fetch(CONFIG.base+'/api/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-Review-Token':CONFIG.token},body:JSON.stringify(value)});let result;try{result=await r.json();}catch{throw Error('검수 서버와 연결되지 않습니다. Finder에서 다시 열어 주세요.');}if(!r.ok)throw Error(result.error||'작업 실패');return result;}
+function counter(){$('counts').textContent='표시 '+visible.length+' / 전체 '+all.length+'개';$('bad-count').textContent='불량 '+bad.size+'개'+(pending.size?' · 저장 중':'');$('copy').disabled=!bad.size;$('download').disabled=!bad.size;$('selection-count').textContent='선택 '+selected.size+'개';$('toggle-bad').disabled=!selected.size||[...selected].some(id=>pending.has(id));$('toggle-bad').textContent=selected.size&&[...selected].every(id=>bad.has(id))?'선택 항목 불량 해제':'선택 항목 불량 체크';}
+async function markMany(ids,value){
+ ids=[...new Set(ids)].filter(id=>byId.has(id));if(!ids.length)return;
+ if(ids.some(id=>pending.has(id))){ids.forEach(updateCard);return;}
+ const previous=new Map(ids.map(id=>[id,bad.has(id)]));
+ for(const id of ids){if(value)bad.add(id);else bad.delete(id);pending.add(id);updateCard(id);}counter();
+ try{await api('checks',{ids,checked:value});}
+ catch(error){for(const [id,wasBad] of previous){if(wasBad)bad.add(id);else bad.delete(id);}toast('체크 저장 실패: '+error.message);}
+ finally{for(const id of ids){pending.delete(id);updateCard(id);}if($('only-bad').checked)render();else counter();}
+}
+const mark=(id,value)=>markMany([id],value);
+function toggleSelected(){const ids=[...selected];if(ids.length)markMany(ids,!ids.every(id=>bad.has(id)));}
+function syncSelection(){for(const [id,card] of cards){card.classList.toggle('selected',selected.has(id));card.setAttribute('aria-selected',String(selected.has(id)));card.tabIndex=id===focused?0:-1;}$('grid').tabIndex=focused?-1:0;counter();}
+function rangeIds(from,to){
+ const start=visible.findIndex(x=>x.id===from),end=visible.findIndex(x=>x.id===to),columns=Number($('columns').value);if(start<0||end<0)return[to];
+ const minRow=Math.min(Math.floor(start/columns),Math.floor(end/columns)),maxRow=Math.max(Math.floor(start/columns),Math.floor(end/columns)),minCol=Math.min(start%columns,end%columns),maxCol=Math.max(start%columns,end%columns),result=[];
+ for(let row=minRow;row<=maxRow;row++)for(let col=minCol;col<=maxCol;col++){const item=visible[row*columns+col];if(item)result.push(item.id);}return result;
+}
+function focusCard(id){const card=cards.get(id);if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'nearest',inline:'nearest'});}}
+function selectCard(id,modifiers={}){
+ if(modifiers.shiftKey){const start=anchor||focused||id;if(!modifiers.metaKey&&!modifiers.ctrlKey)selected.clear();for(const value of rangeIds(start,id))selected.add(value);anchor=start;}
+ else if(modifiers.metaKey||modifiers.ctrlKey){if(selected.has(id))selected.delete(id);else selected.add(id);anchor=id;}
+ else{selected.clear();selected.add(id);anchor=id;}
+ focused=id;syncSelection();focusCard(id);
+}
+function updateCard(id){const card=cards.get(id);if(card){card.classList.toggle('bad',bad.has(id));card.querySelector('input').checked=bad.has(id);card.querySelector('input').disabled=pending.has(id);}if(current===id){$('modal-bad').checked=bad.has(id);$('modal-bad').disabled=pending.has(id);}}
+function makeCard(item){
+ const card=document.createElement('article');card.className='card';card.dataset.id=item.id;card.tabIndex=-1;card.setAttribute('role','option');card.setAttribute('aria-label',item.name);card.setAttribute('aria-selected','false');
+ card.onclick=e=>{if(!e.target.closest('button,input,label,a'))selectCard(item.id,e);};card.ondblclick=e=>{if(!e.target.closest('button,input,label,a')){e.preventDefault();openModal(item.id);}};
+ const preview=document.createElement('div');preview.className='preview '+$('background').value;
+ const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=imageURL(item);img.alt=item.name;
+ const error=document.createElement('div');error.className='error';error.textContent='이미지를 표시할 수 없습니다. 파일 손상·외부 참조·브라우저 형식을 확인하고 Finder에서 원본을 열어 보세요.';
+ img.addEventListener('error',()=>card.classList.add('load-error'));preview.append(img,error);
+ const info=document.createElement('div');info.className='card-info';const name=document.createElement('span');name.className='filename';name.textContent=item.name;name.title=item.path;
+ const meta=document.createElement('div');meta.className='meta';meta.textContent=dims(item)+' · '+bytes(item.bytes)+' · '+item.extension.toUpperCase();meta.title='수정일: '+new Date(item.mtime*1000).toLocaleString();
+ const actions=document.createElement('div');actions.className='card-actions';const label=document.createElement('label');label.className='check-label';const check=document.createElement('input');check.type='checkbox';check.onchange=()=>mark(item.id,check.checked);label.append(check,document.createTextNode('불량 체크'));
+ const expand=document.createElement('button');expand.className='reveal';expand.textContent='확대';expand.onclick=()=>openModal(item.id);
+ const reveal=document.createElement('button');reveal.className='reveal';reveal.textContent='Finder';reveal.onclick=()=>revealFile(item.id);actions.append(label,expand,reveal);info.append(name,meta,actions);card.append(preview,info);cards.set(item.id,card);updateCard(item.id);return card;
+}
+function render(){
+ const hadCardFocus=!!document.activeElement?.closest('.card'),previousIndex=visible.findIndex(x=>x.id===focused);
+ const query=$('search').value.toLocaleLowerCase(),sort=$('sort').value;
+ visible=all.filter(x=>(!query||x.name.toLocaleLowerCase().includes(query))&&(!$('only-bad').checked||bad.has(x.id))).sort((a,b)=>{
+  let diff=sort==='name'?collator.compare(a.name,b.name):sort==='area'?((a.width||0)*(a.height||0)-(b.width||0)*(b.height||0)):a[sort]-b[sort];
+  if(!diff)diff=collator.compare(a.name,b.name)||collator.compare(a.path,b.path);return ascending?diff:-diff;
+ });
+ const nodes=visible.map(x=>cards.get(x.id)||makeCard(x));if(!nodes.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='표시할 이미지가 없습니다. 검색 또는 필터를 확인하세요.';nodes.push(empty);}
+ const visibleIds=new Set(visible.map(x=>x.id));for(const id of selected)if(!visibleIds.has(id))selected.delete(id);
+ if(!visibleIds.has(focused))focused=hadCardFocus&&visible.length?visible[Math.max(0,Math.min(previousIndex,visible.length-1))].id:null;
+ if(!visibleIds.has(anchor))anchor=focused;
+ $('grid').replaceChildren(...nodes);syncSelection();if(hadCardFocus&&focused)focusCard(focused);
+}
+function background(){for(const node of document.querySelectorAll('.preview,.modal-viewport')){node.classList.remove('white','black','checker');node.classList.add($('background').value);}}
+function actualSize(){const x=byId.get(current),img=$('modal-image');$('modal').classList.remove('fit');$('actual').classList.add('active');$('fit').classList.remove('active');img.style.width=x.width?x.width+'px':'auto';img.style.height=x.height?x.height+'px':'auto';}
+function openModal(id){current=id;const x=byId.get(id);$('modal-name').textContent=x.name;$('modal-name').title=x.path;$('modal-info').textContent=dims(x)+' · '+bytes(x.bytes);$('modal-image').src=imageURL(x);$('modal-image').alt=x.name;$('modal-bad').checked=bad.has(id);$('modal').classList.add('open');actualSize();$('modal-viewport').scrollTop=0;$('modal-viewport').scrollLeft=0;$('close').focus();}
+function closeModal(){const id=current;$('modal').classList.remove('open');current=null;if(id&&visible.some(x=>x.id===id)){focused=id;syncSelection();focusCard(id);}}
+function navigate(direction){const list=visible.length?visible:all;let index=list.findIndex(x=>x.id===current);index=(index+direction+list.length)%list.length;openModal(list[index].id);}
+async function revealFile(id){try{await api('reveal',{id});}catch(e){toast(e.message);}}
+function selectedNames(){return all.filter(x=>bad.has(x.id)).sort((a,b)=>collator.compare(a.name,b.name)).map(x=>$('no-extension').checked?x.name.replace(/\.[^.]+$/,''):x.name);}
+async function copyNames(){const text=selectedNames().join('\n');try{await navigator.clipboard.writeText(text);toast('불량 파일명 '+bad.size+'개를 복사했습니다.');}catch{const input=document.createElement('textarea');input.value=text;input.style.position='fixed';input.style.opacity='0';document.body.append(input);input.select();const ok=document.execCommand('copy');input.remove();toast(ok?'불량 파일명을 복사했습니다.':'복사 권한이 없습니다. 불량 목록 TXT 버튼을 사용하세요.');}}
+$('columns').onchange=()=>{document.documentElement.style.setProperty('--columns',$('columns').value);anchor=focused;};
+$('size').oninput=()=>{document.documentElement.style.setProperty('--thumb-height',$('size').value+'px');$('size-label').textContent=$('size').value+'px';};
+$('background').onchange=background;$('sort').onchange=render;$('direction').onclick=()=>{ascending=!ascending;$('direction').textContent=ascending?'↑':'↓';render();};$('search').oninput=render;$('only-bad').onchange=render;
+$('copy').onclick=copyNames;$('download').onclick=()=>{const blob=new Blob(['\uFEFF'+selectedNames().join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='불량_이미지_목록.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('toggle-bad').onclick=toggleSelected;
+$('close').onclick=closeModal;$('previous').onclick=()=>navigate(-1);$('next').onclick=()=>navigate(1);$('actual').onclick=actualSize;$('fit').onclick=()=>{$('modal').classList.add('fit');$('modal-image').style.width='auto';$('modal-image').style.height='auto';$('fit').classList.add('active');$('actual').classList.remove('active');};$('modal-bad').onchange=()=>mark(current,$('modal-bad').checked);$('modal-reveal').onclick=()=>revealFile(current);
+$('stop').onclick=async()=>{if(!confirm('검수 서버를 종료할까요? 불량 체크는 이미 저장되어 있습니다.'))return;if(pending.size){toast('체크 저장이 끝난 뒤 종료해 주세요.');return;}try{await api('stop',{});document.body.replaceChildren();const p=document.createElement('p');p.textContent='검수 서버가 종료되었습니다. 이 탭을 닫아도 됩니다.';p.style.padding='40px';document.body.append(p);}catch(e){toast(e.message);}};
+document.addEventListener('keydown',e=>{
+ if(current){if(e.key==='Escape')closeModal();else if(e.key==='ArrowLeft'){e.preventDefault();navigate(-1);}else if(e.key==='ArrowRight'){e.preventDefault();navigate(1);}else if((e.key===' '||e.key.toLowerCase()==='b')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest('button,input,select,textarea')){e.preventDefault();if(!e.repeat)mark(current,!bad.has(current));}else if(e.key.toLowerCase()==='b'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();if(!e.repeat)mark(current,!bad.has(current));}return;}
+ if(e.target.closest('input,textarea,select,button')||e.target.isContentEditable)return;
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='a'){e.preventDefault();for(const item of visible)selected.add(item.id);focused=focused||visible[0]?.id||null;anchor=focused;syncSelection();if(focused)focusCard(focused);return;}
+ if(e.key==='Escape'){selected.clear();syncSelection();return;}
+ if(e.key===' '){if(selected.size){e.preventDefault();if(!e.repeat)toggleSelected();}return;}
+ if(e.key==='Enter'&&focused){e.preventDefault();openModal(focused);return;}
+ const columns=Number($('columns').value),moves={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns};
+ if(Object.hasOwn(moves,e.key)&&visible.length&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();const index=visible.findIndex(x=>x.id===focused),target=index<0?0:Math.max(0,Math.min(index+moves[e.key],visible.length-1));selectCard(visible[target].id,{shiftKey:e.shiftKey});}
+});
+window.addEventListener('beforeunload',e=>{if(pending.size){e.preventDefault();e.returnValue='체크 저장 중입니다.';}});
+if(CONFIG.skipped)$('hint').textContent+=' · 이미지가 아닌 선택 항목 '+CONFIG.skipped+'개 제외';
+render();
+</script>
+</html>

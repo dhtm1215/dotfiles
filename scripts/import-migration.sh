@@ -91,28 +91,9 @@ restore_brewfile() {
 }
 
 restore_iterm2() {
-  local src_dir="$ROOT/iterm2/DynamicProfiles"
-  local dst_dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
-  local src dst
-
-  if [ "$(uname -s)" != 'Darwin' ] || [ ! -d "$src_dir" ]; then
-    log 'skip iTerm2 restore'
-    return 0
-  fi
-
-  run mkdir -p "$dst_dir"
-  for src in "$src_dir"/*.json; do
-    [ -f "$src" ] || continue
-    dst="$dst_dir/$(basename "$src")"
-    backup_path "$dst"
-    run cp "$src" "$dst"
-  done
-
-  run defaults write com.googlecode.iterm2 TabStyleWithAutomaticOption -int 5
-  run defaults write com.googlecode.iterm2 TabViewType -int 0
-  run defaults write com.googlecode.iterm2 HideTab -bool false
-  run defaults write com.googlecode.iterm2 'Default Bookmark Guid' -string 'B450D62C-C781-4DBA-91DD-C721063BAF88'
-  log 'iTerm2 Catppuccin Mocha profile and Minimal appearance restored; restart iTerm2'
+  local args=(--skip-packages)
+  [ "$DRY_RUN" -eq 0 ] || args+=(--dry-run)
+  bash "$ROOT/scripts/setup-terminal.sh" "${args[@]}"
 }
 
 main() {
