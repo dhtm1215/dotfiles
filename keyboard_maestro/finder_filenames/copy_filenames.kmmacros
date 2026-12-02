@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+  <dict>
+    <key>UID</key>
+    <string>19081E84-63C3-4170-B831-8E5754C027A3</string>
+    <key>Name</key>
+    <string>Finder 파일명 복사</string>
+    <key>IsActive</key>
+    <true/>
+    <key>Activate</key>
+    <string>Normal</string>
+    <key>Targeting</key>
+    <dict>
+      <key>Targeting</key>
+      <string>Included</string>
+      <key>TargetingApps</key>
+      <array>
+        <dict>
+          <key>BundleIdentifier</key>
+          <string>com.apple.finder</string>
+          <key>Name</key>
+          <string>Finder</string>
+          <key>NewFile</key>
+          <string>/System/Library/CoreServices/Finder.app</string>
+        </dict>
+      </array>
+    </dict>
+    <key>Macros</key>
+    <array>
+      <dict>
+        <key>UID</key>
+        <string>E69AD8F8-6A52-4427-A698-4B19FF09AA82</string>
+        <key>Name</key>
+        <string>선택한 파일명 복사</string>
+        <key>IsActive</key>
+        <true/>
+        <key>Triggers</key>
+        <array>
+          <dict>
+            <key>MacroTriggerType</key>
+            <string>HotKey</string>
+            <key>Modifiers</key>
+            <integer>6400</integer>
+            <key>KeyCode</key>
+            <integer>3</integer>
+            <key>FireType</key>
+            <string>Pressed</string>
+          </dict>
+        </array>
+        <key>Actions</key>
+        <array>
+          <dict>
+            <key>MacroActionType</key>
+            <string>ExecuteShellScript</string>
+            <key>UseText</key>
+            <true/>
+            <key>Source</key>
+            <string>Nothing</string>
+            <key>DisplayKind</key>
+            <string>None</string>
+            <key>IncludedVariables</key>
+            <array><string>9999</string></array>
+            <key>StopOnFailure</key>
+            <true/>
+            <key>NotifyOnFailure</key>
+            <true/>
+            <key>HonourFailureSettings</key>
+            <true/>
+            <key>TimeOutAbortsMacro</key>
+            <true/>
+            <key>TimeOutPeriod</key>
+            <real>25</real>
+            <key>Text</key>
+            <string>#!/bin/zsh
+exec /usr/bin/osascript -l JavaScript &lt;&lt;'JXA'
+ObjC.import('AppKit');
+const urls = Application('Finder').selection().map(item =&gt; item.url());
+if (urls.length === 0) throw new Error('Finder에서 파일을 선택하세요.');
+const names = urls.map(value =&gt; {
+    const url = $.NSURL.URLWithString(value);
+    const name = ObjC.unwrap(url.lastPathComponent);
+    if (!url.isFileURL || !name || /[\t\r\n]/.test(name)) {
+        throw new Error('파일 URL이 아니거나 파일명에 탭·줄바꿈이 있어 복사하지 않았습니다.');
+    }
+    return name;
+});
+const clipboard = $.NSPasteboard.generalPasteboard;
+clipboard.clearContents;
+if (!clipboard.setStringForType(names.join('\n'), $.NSPasteboardTypeString)) {
+    throw new Error('파일명 목록을 클립보드에 쓰지 못했습니다.');
+}
+JXA
+</string>
+          </dict>
+        </array>
+      </dict>
+    </array>
+  </dict>
+</array>
+</plist>

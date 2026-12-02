@@ -35,6 +35,8 @@ brew "git"
 brew "git-delta"
 # Render markdown on the CLI
 brew "glow"
+# SQL IDE for the terminal
+brew "harlequin"
 # Improved top (interactive process viewer)
 brew "htop"
 # Update of iperf: measures TCP, UDP, and SCTP bandwidth

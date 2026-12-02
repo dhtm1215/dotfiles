@@ -4,6 +4,12 @@
 
 Finder 폴더를 iTerm 새 탭으로 여는 기능은 [`finder_iterm/README.md`](finder_iterm/README.md)를 참고하세요. 기본 핫키는 **⌃⌥⌘T**입니다.
 
+**Finder 파일명 복사:** Finder에서 파일을 선택하고 **⌃⌥⌘F**를 누르면 경로 없이 확장자를 포함한 이름만 한 줄에 하나씩 클립보드에 들어갑니다. Sheets·Excel에서는 한 열로 붙여넣을 수 있고, VisiData에서는 `zP`로 붙여넣습니다. 개별 설치: `python3 ~/dotfiles/keyboard_maestro/finder_filenames/install.py`.
+
+**클립보드 → VisiData:** 엑셀 범위나 JSON·CSV를 **⌘C**로 복사한 뒤 **⌘⌃⌥E**를 누르면 iTerm 새 탭에서 `vd`로 열립니다. JSON, 탭으로 구분된 표, 여러 줄 CSV를 구분하고 그 외에는 일반 텍스트로 엽니다. 엑셀에서 복사한 탭 구분 표는 첫 줄도 데이터로 표시합니다. 클립보드는 바꾸지 않으며, 편집 결과를 남기려면 VisiData에서 별도로 저장하세요. 개별 설치: `python3 ~/dotfiles/keyboard_maestro/clipboard_vd/install.py`.
+
+번호 클립보드는 [`numbered_clipboard/README.md`](numbered_clipboard/README.md)를 참고하세요. **⌘⌃C/V → 0–9**로 저장/붙여넣기, **F10**으로 마우스 옆 목록을 켜거나 끕니다.
+
 ## dotfiles 설치
 
 코드·HTML·매크로는 `~/dotfiles/keyboard_maestro/`에서 관리합니다.

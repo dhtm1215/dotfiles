@@ -143,6 +143,8 @@ install_packages_macos() {
     lazygit
     git-delta
     python3
+    harlequin
+    visidata
   )
 
   for package in "${packages[@]}"; do
@@ -311,6 +313,9 @@ setup_keyboard_maestro() {
     run python3 "$SCRIPT_DIR/keyboard_maestro/install.py"
     run python3 "$SCRIPT_DIR/keyboard_maestro/stocks/install.py"
     run python3 "$SCRIPT_DIR/keyboard_maestro/finder_iterm/install.py"
+    run python3 "$SCRIPT_DIR/keyboard_maestro/finder_filenames/install.py"
+    run python3 "$SCRIPT_DIR/keyboard_maestro/clipboard_vd/install.py"
+    run python3 "$SCRIPT_DIR/keyboard_maestro/numbered_clipboard/install.py"
   else
     log 'Python 3 missing: image review setup skipped'
   fi

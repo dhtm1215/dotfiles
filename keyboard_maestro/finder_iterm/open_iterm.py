@@ -64,7 +64,10 @@ def shell_command(directory,shell=None):
     return '/bin/sh -c '+shlex.quote(script)
 
 def open_tab(directory):
-    result=subprocess.run(['/usr/bin/osascript','-e',ITERM_SCRIPT,shell_command(directory)],capture_output=True,text=True,timeout=30)
+    return open_command(shell_command(directory))
+
+def open_command(command):
+    result=subprocess.run(['/usr/bin/osascript','-e',ITERM_SCRIPT,command],capture_output=True,text=True,timeout=30)
     if result.returncode:raise RuntimeError(result.stderr.strip() or 'iTerm 새 탭을 열지 못했습니다.')
     return result.stdout.strip()
 

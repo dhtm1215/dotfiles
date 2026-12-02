@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+    <dict>
+        <key>Name</key>
+        <string>macOS 단축키</string>
+        <key>UID</key>
+        <string>37B8AA75-4320-4DA8-B35C-497409114968</string>
+        <key>Activate</key>
+        <string>Normal</string>
+        <key>Macros</key>
+        <array>
+            <dict>
+                <key>Name</key>
+                <string>⌘M 최소화 차단</string>
+                <key>UID</key>
+                <string>F8824AE6-BCC4-4D17-974E-C757BA2BC732</string>
+                <key>Triggers</key>
+                <array>
+                    <dict>
+                        <key>MacroTriggerType</key>
+                        <string>HotKey</string>
+                        <key>FireType</key>
+                        <string>Pressed</string>
+                        <key>KeyCode</key>
+                        <integer>46</integer>
+                        <key>Modifiers</key>
+                        <integer>256</integer>
+                    </dict>
+                </array>
+                <key>Actions</key>
+                <array>
+                    <dict>
+                        <key>MacroActionType</key>
+                        <string>Comment</string>
+                        <key>Text</key>
+                        <string>가로챈 단축키로는 아무 동작도 실행하지 않습니다.</string>
+                    </dict>
+                </array>
+            </dict>
+        </array>
+    </dict>
+</array>
+</plist>
