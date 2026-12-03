@@ -31,6 +31,10 @@ if ! has fd && has fdfind; then
   alias fd="fdfind"
 fi
 
+fcollect() {
+  command python3 "${ZSH_CONFIG_DIR:A:h}/scripts/fcollect.py" "$@"
+}
+
 # yazi wrapper (yazi 없으면 메시지)
 y() {
   if ! has yazi; then

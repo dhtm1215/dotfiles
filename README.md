@@ -54,6 +54,16 @@ Homebrew의 VisiData와 `uv`가 이미 설치된 Mac에서 Parquet 지원만 다
 `bash ~/dotfiles/scripts/setup-visidata-parquet.sh`를 실행한다. `pyarrow`는
 VisiData의 사용자용 `plugins-deps`에 설치된다.
 
+### 검색한 파일을 브라우저에 끌어놓기
+
+Finder에서 `⌃⌥⌘T`로 현재 폴더를 iTerm에서 열고 `fcollect -e svg -n '파일명 일부'`를 실행한다.
+파일명과 확장자 중 하나만 지정해도 된다. 검색은 하위 폴더까지 내려간다.
+작은 창의 묶음 버튼을 업로드 영역으로 끌어놓으면 원본 파일이 전달된다.
+묶음당 최대 500개이며 같은 이름의 파일은 별도 묶음에 넣는다.
+Finder의 대상 폴더에 끌어놓으면 검색된 파일을 복사한다. 원본은 그대로 남는다.
+`--list`는 목록만 출력하고 `--copy`는 임시 폴더로 파일을 복사한다.
+드래그 창은 macOS Command Line Tools의 Swift 컴파일러로 첫 실행 때 빌드된다.
+
 ### 설치 검증
 
 ```bash
