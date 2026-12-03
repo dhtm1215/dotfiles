@@ -41,6 +41,7 @@ OpenCode V2 실행 파일과 로그인 정보는 별도로 준비한다.
 - `~/.config/starship.toml` -> `~/dotfiles/starship.toml`
 - `~/.tmux/plugins/tpm` 및 tmux 플러그인
 - macOS Homebrew 패키지 목록: `Brewfile`
+- macOS VisiData Parquet 지원: `vd 파일.parquet`로 바로 열기
 - iTerm2 프로필: `iterm2/DynamicProfiles/*.json`
   - 기본 프로필: Catppuccin Mocha, MesloLGS NF 12, ligatures/투명도/blur/status bar/toolbelt 끔
   - 외형: Minimal, 탭 위쪽, 탭 하나일 때도 tab bar 표시
@@ -48,6 +49,10 @@ OpenCode V2 실행 파일과 로그인 정보는 별도로 준비한다.
 기존 파일/디렉터리가 있으면 삭제하지 않고 `*.bak.YYYYMMDD_HHMMSS`로 백업한 뒤 링크한다.
 iTerm2 프로필은 내용이 바뀔 때만 복사하며, 기존 프로필과 환경설정 백업은
 `~/Library/Application Support/iTerm2/DotfilesBackups/`에 둔다.
+
+Homebrew의 VisiData와 `uv`가 이미 설치된 Mac에서 Parquet 지원만 다시 설정하려면
+`bash ~/dotfiles/scripts/setup-visidata-parquet.sh`를 실행한다. `pyarrow`는
+VisiData의 사용자용 `plugins-deps`에 설치된다.
 
 ### 설치 검증
 

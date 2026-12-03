@@ -145,6 +145,7 @@ install_packages_macos() {
     python3
     harlequin
     visidata
+    uv
   )
 
   for package in "${packages[@]}"; do
@@ -154,6 +155,8 @@ install_packages_macos() {
       run brew install "$package"
     fi
   done
+
+  run bash "$SCRIPT_DIR/scripts/setup-visidata-parquet.sh"
 
   local fzf_install
   fzf_install="$(brew --prefix 2>/dev/null)/opt/fzf/install"

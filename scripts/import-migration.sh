@@ -88,6 +88,7 @@ restore_brewfile() {
   fi
 
   run brew bundle --file="$brewfile"
+  run bash "$ROOT/scripts/setup-visidata-parquet.sh"
 }
 
 restore_iterm2() {

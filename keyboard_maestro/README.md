@@ -6,6 +6,8 @@ Finder 폴더를 iTerm 새 탭으로 여는 기능은 [`finder_iterm/README.md`]
 
 **Finder 파일명 복사:** Finder에서 파일을 선택하고 **⌃⌥⌘F**를 누르면 경로 없이 확장자를 포함한 이름만 한 줄에 하나씩 클립보드에 들어갑니다. Sheets·Excel에서는 한 열로 붙여넣을 수 있고, VisiData에서는 `zP`로 붙여넣습니다. 개별 설치: `python3 ~/dotfiles/keyboard_maestro/finder_filenames/install.py`.
 
+**Finder Google Drive 링크 복사:** Finder의 Google Drive에서 파일이나 폴더를 선택하고 **⌃⌥⌘G**를 누르면 머리글 없이 `이름 / Drive URL` 두 열이 클립보드에 들어갑니다. Drive ID를 읽을 수 없는 항목은 `링크 없음`으로 표시됩니다. 스트리밍 폴더의 로컬 메타데이터만 읽으므로 파일 본문과 공유 권한은 건드리지 않습니다. 위 Finder 파일명 복사와 같은 명령으로 설치됩니다.
+
 **클립보드 → VisiData:** 엑셀 범위나 JSON·CSV를 **⌘C**로 복사한 뒤 **⌘⌃⌥E**를 누르면 iTerm 새 탭에서 `vd`로 열립니다. JSON, 탭으로 구분된 표, 여러 줄 CSV를 구분하고 그 외에는 일반 텍스트로 엽니다. 엑셀에서 복사한 탭 구분 표는 첫 줄도 데이터로 표시합니다. 클립보드는 바꾸지 않으며, 편집 결과를 남기려면 VisiData에서 별도로 저장하세요. 개별 설치: `python3 ~/dotfiles/keyboard_maestro/clipboard_vd/install.py`.
 
 번호 클립보드는 [`numbered_clipboard/README.md`](numbered_clipboard/README.md)를 참고하세요. **⌘⌃C/V → 0–9**로 저장/붙여넣기, **F10**으로 마우스 옆 목록을 켜거나 끕니다.

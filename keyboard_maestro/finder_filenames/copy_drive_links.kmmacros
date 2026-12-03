@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+  <dict>
+    <key>UID</key>
+    <string>05DE696D-9372-4F3F-838C-B5FC11CE2F4F</string>
+    <key>Name</key>
+    <string>Finder Google Drive 링크 복사</string>
+    <key>IsActive</key>
+    <true/>
+    <key>Activate</key>
+    <string>Normal</string>
+    <key>Targeting</key>
+    <dict>
+      <key>Targeting</key>
+      <string>Included</string>
+      <key>TargetingApps</key>
+      <array>
+        <dict>
+          <key>BundleIdentifier</key>
+          <string>com.apple.finder</string>
+          <key>Name</key>
+          <string>Finder</string>
+          <key>NewFile</key>
+          <string>/System/Library/CoreServices/Finder.app</string>
+        </dict>
+      </array>
+    </dict>
+    <key>Macros</key>
+    <array>
+      <dict>
+        <key>UID</key>
+        <string>79E36CD0-3705-4BBB-B454-FE0104785FAA</string>
+        <key>Name</key>
+        <string>선택한 항목의 Google Drive 링크 복사</string>
+        <key>IsActive</key>
+        <true/>
+        <key>Triggers</key>
+        <array>
+          <dict>
+            <key>MacroTriggerType</key>
+            <string>HotKey</string>
+            <key>Modifiers</key>
+            <integer>6400</integer>
+            <key>KeyCode</key>
+            <integer>5</integer>
+            <key>FireType</key>
+            <string>Pressed</string>
+          </dict>
+        </array>
+        <key>Actions</key>
+        <array>
+          <dict>
+            <key>MacroActionType</key>
+            <string>ExecuteShellScript</string>
+            <key>UseText</key>
+            <true/>
+            <key>Source</key>
+            <string>Nothing</string>
+            <key>DisplayKind</key>
+            <string>None</string>
+            <key>IncludedVariables</key>
+            <array><string>9999</string></array>
+            <key>StopOnFailure</key>
+            <true/>
+            <key>NotifyOnFailure</key>
+            <true/>
+            <key>HonourFailureSettings</key>
+            <true/>
+            <key>TimeOutAbortsMacro</key>
+            <true/>
+            <key>TimeOutPeriod</key>
+            <real>60</real>
+            <key>Text</key>
+            <string>#!/bin/zsh
+exec /usr/bin/python3 - &lt;&lt;'PY'
+import json
+from pathlib import Path
+import re
+import subprocess
+from urllib.parse import unquote, urlsplit
+
+DRIVE_ID_ATTR = "com.google.drivefs.item-id#S"
+CLOUD_STORAGE = Path.home() / "Library/CloudStorage"
+
+
+def drive_link(path):
+    try:
+        below_cloud_storage = path.relative_to(CLOUD_STORAGE)
+    except ValueError:
+        return ""
+    if not below_cloud_storage.parts or not below_cloud_storage.parts[0].startswith("GoogleDrive-"):
+        return ""
+    result = subprocess.run(
+        ["/usr/bin/xattr", "-ps", DRIVE_ID_ATTR, str(path)],
+        capture_output=True,
+    )
+    drive_id = result.stdout.strip()
+    if result.returncode or not re.fullmatch(rb"[A-Za-z0-9_-]+", drive_id):
+        return ""
+    item_id = drive_id.decode("ascii")
+    if path.is_dir() and not path.is_symlink():
+        return f"https://drive.google.com/drive/folders/{item_id}"
+    return f"https://drive.google.com/file/d/{item_id}/view"
+
+
+def rows_for_urls(urls):
+    rows = []
+    for value in urls:
+        url = urlsplit(value)
+        if url.scheme != "file" or url.netloc not in ("", "localhost"):
+            raise ValueError("로컬 Finder 항목이 아닌 선택이 있습니다.")
+        path = Path(unquote(url.path))
+        name = path.name
+        if not name or re.search(r"[\t\r\n]", name):
+            raise ValueError("이름에 탭·줄바꿈이 있는 항목은 두 열로 복사할 수 없습니다.")
+        # Keep formula-like filenames as text when pasted into a spreadsheet.
+        if name.lstrip().startswith(("=", "+", "-", "@")):
+            name = "'" + name
+        rows.append(f"{name}\t{drive_link(path) or '링크 없음'}")
+    return "\n".join(rows)
+
+
+if __name__ == "__main__":
+    selection = subprocess.check_output(
+        ["/usr/bin/osascript", "-l", "JavaScript", "-e",
+         'JSON.stringify(Application("Finder").selection().map(item =&gt; item.url()))'],
+    )
+    urls = json.loads(selection)
+    if not urls:
+        raise SystemExit("Finder에서 파일이나 폴더를 먼저 선택하세요.")
+    try:
+        text = rows_for_urls(urls)
+    except ValueError as error:
+        raise SystemExit(str(error))
+    subprocess.run(["/usr/bin/pbcopy"], input=text.encode("utf-8"), check=True)
+PY
+</string>
+          </dict>
+        </array>
+      </dict>
+    </array>
+  </dict>
+</array>
+</plist>
